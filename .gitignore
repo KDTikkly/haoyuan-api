@@ -1,0 +1,12 @@
+portfolio-server
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+.env.local
+.DS_Store
+Thumbs.db
