@@ -23,7 +23,7 @@ RUN apk --no-cache add ca-certificates tzdata
 COPY --from=builder /app/portfolio-server .
 COPY --from=builder /app/data ./data
 
-# Railway injects PORT automatically
+# Fly.io injects PORT automatically; default to 8080
 ENV PORT=8080
 EXPOSE 8080
 

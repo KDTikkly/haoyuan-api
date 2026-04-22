@@ -30,7 +30,7 @@ func main() {
 
 	// ── CORS ──────────────────────────────────────────────────────────────────
 	// 开发: ALLOWED_ORIGINS 未设置时默认允许 localhost
-	// 生产: Railway 上设置 ALLOWED_ORIGINS=https://yourname.vercel.app,https://portfolio.yourdomain.com
+	// 生产(Fly.io): 设置环境变量 ALLOWED_ORIGINS=https://haoyuanlin.uk,https://www.haoyuanlin.uk
 	rawOrigins := os.Getenv("ALLOWED_ORIGINS")
 	var allowOrigins []string
 	if rawOrigins != "" {
