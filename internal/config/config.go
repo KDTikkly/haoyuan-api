@@ -4,7 +4,15 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
+	"time"
+)
+
+const (
+	DefaultGeminiBaseURL   = "https://generativelanguage.googleapis.com"
+	DefaultDeepSeekBaseURL = "https://api.deepseek.com"
+	DefaultAIChatTimeout   = 30 * time.Second
 )
 
 // Config holds all runtime configuration loaded from environment variables.
@@ -16,6 +24,14 @@ type Config struct {
 	AllowedOriginRegex *regexp.Regexp
 	SteamAPIKey        string
 	SteamID            string
+	GeminiAPIKey       string
+	DeepSeekAPIKey     string
+	GeminiBaseURL      string
+	DeepSeekBaseURL    string
+	AIChatTimeout      time.Duration
+	AdminUsername      string
+	AdminPasswordHash  string
+	JWTSecret          string
 }
 
 // DefaultAllowedOrigins is used when ALLOWED_ORIGINS is not configured.
@@ -64,6 +80,30 @@ func Load() (*Config, error) {
 		originRegex = compiled
 	}
 
+	geminiBaseURL := strings.TrimSpace(os.Getenv("GEMINI_BASE_URL"))
+	if geminiBaseURL == "" {
+		geminiBaseURL = DefaultGeminiBaseURL
+	}
+
+	deepseekBaseURL := strings.TrimSpace(os.Getenv("DEEPSEEK_BASE_URL"))
+	if deepseekBaseURL == "" {
+		deepseekBaseURL = DefaultDeepSeekBaseURL
+	}
+
+	chatTimeout := DefaultAIChatTimeout
+	if rawSec := strings.TrimSpace(os.Getenv("AI_CHAT_TIMEOUT_SEC")); rawSec != "" {
+		sec, err := strconv.Atoi(rawSec)
+		if err != nil || sec <= 0 {
+			return nil, fmt.Errorf("invalid AI_CHAT_TIMEOUT_SEC %q: must be positive integer", rawSec)
+		}
+		chatTimeout = time.Duration(sec) * time.Second
+	}
+
+	adminUsername := strings.TrimSpace(os.Getenv("ADMIN_USERNAME"))
+	if adminUsername == "" {
+		adminUsername = "haoyuan"
+	}
+
 	return &Config{
 		Port:               port,
 		Version:            version,
@@ -72,5 +112,13 @@ func Load() (*Config, error) {
 		AllowedOriginRegex: originRegex,
 		SteamAPIKey:        strings.TrimSpace(os.Getenv("STEAM_API_KEY")),
 		SteamID:            strings.TrimSpace(os.Getenv("STEAM_ID")),
+		GeminiAPIKey:       strings.TrimSpace(os.Getenv("GEMINI_API_KEY")),
+		DeepSeekAPIKey:     strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY")),
+		GeminiBaseURL:      strings.TrimRight(geminiBaseURL, "/"),
+		DeepSeekBaseURL:    strings.TrimRight(deepseekBaseURL, "/"),
+		AIChatTimeout:      chatTimeout,
+		AdminUsername:      adminUsername,
+		AdminPasswordHash:  strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
+		JWTSecret:          strings.TrimSpace(os.Getenv("JWT_SECRET")),
 	}, nil
 }

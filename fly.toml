@@ -8,6 +8,9 @@ primary_region = 'nrt'
 
 [build]
 
+[deploy]
+  strategy = 'immediate'
+
 [http_service]
   internal_port = 8080
   force_https = true
@@ -16,13 +19,12 @@ primary_region = 'nrt'
   min_machines_running = 0
   processes = ['app']
 
-  # Phase 1: uncomment once /healthz endpoint is implemented
-  # [[http_service.checks]]
-  #   grace_period = '10s'
-  #   interval = '30s'
-  #   method = 'GET'
-  #   timeout = '5s'
-  #   path = '/healthz'
+  [[http_service.checks]]
+    grace_period = '10s'
+    interval = '30s'
+    method = 'GET'
+    timeout = '5s'
+    path = '/healthz'
 
 [mounts]
   source = 'portfolio_data'
