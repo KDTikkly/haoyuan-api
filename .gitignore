@@ -1,4 +1,8 @@
+# Build binaries & test outputs
 portfolio-server
+haoyuan-api
+/bin/
+/dist/
 *.exe
 *.exe~
 *.dll
@@ -7,6 +11,21 @@ portfolio-server
 *.test
 *.out
 vendor/
-.env.local
+
+# SQLite databases
+*.db
+*.db-wal
+*.db-shm
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# IDE & OS caches
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
