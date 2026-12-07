@@ -1,0 +1,102 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"portfolio/internal/config"
+	"portfolio/internal/middleware"
+	"portfolio/internal/seed"
+	"portfolio/internal/store"
+)
+
+func main() {
+	startedAt := time.Now()
+
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("load config: %v", err)
+	}
+
+	sqliteStore, err := store.OpenSQLite(cfg.DBPath)
+	if err != nil {
+		log.Fatalf("open sqlite (%s): %v", cfg.DBPath, err)
+	}
+	defer func() {
+		if closeErr := sqliteStore.Close(); closeErr != nil {
+			log.Printf("warn: close sqlite: %v", closeErr)
+		}
+	}()
+
+	seedData, err := seed.LoadDefault()
+	if err != nil {
+		log.Fatalf("load seed data: %v", err)
+	}
+	if err := sqliteStore.SeedIfEmpty(context.Background(), seedData); err != nil {
+		log.Fatalf("seed sqlite: %v", err)
+	}
+
+	rootCtx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stopSignals()
+
+	globalLimiter := middleware.NewRateLimiter(rootCtx, 120, time.Minute, 5*time.Minute)
+	defer globalLimiter.Stop()
+
+	r := gin.New()
+	r.Use(gin.Logger(), gin.Recovery())
+	r.Use(middleware.CORS(cfg.AllowedOrigins, cfg.AllowedOriginRegex))
+	r.Use(globalLimiter.Middleware())
+
+	r.GET("/healthz", func(c *gin.Context) {
+		pingCtx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+
+		dbStatus := "ok"
+		statusCode := http.StatusOK
+		if err := sqliteStore.Ping(pingCtx); err != nil {
+			dbStatus = "error"
+			statusCode = http.StatusServiceUnavailable
+			middleware.Error(c, statusCode, "DB_UNAVAILABLE", "database ping failed")
+			return
+		}
+
+		middleware.OK(c, gin.H{
+			"status":         "ok",
+			"version":        cfg.Version,
+			"uptime_seconds": int64(time.Since(startedAt).Seconds()),
+			"db":             dbStatus,
+		})
+	})
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+		WriteTimeout:      0, // Disabled to support long-lived SSE streaming endpoints
+		IdleTimeout:       120 * time.Second,
+	}
+
+	go func() {
+		log.Printf("haoyuan-api (%s) listening on :%s (db=%s)", cfg.Version, cfg.Port, cfg.DBPath)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("http server error: %v", err)
+		}
+	}()
+
+	<-rootCtx.Done()
+	log.Println("shutdown signal received, draining connections...")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		log.Printf("graceful shutdown error: %v", err)
+	}
+	log.Println("server stopped cleanly")
+}
