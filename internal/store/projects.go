@@ -6,10 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // ErrNotFound is returned when a requested record does not exist.
 var ErrNotFound = errors.New("record not found")
+
+// ErrConflict is returned when inserting a record with a duplicate primary key.
+var ErrConflict = errors.New("record already exists")
 
 // MediaItem represents an embedded media reference on a project.
 type MediaItem struct {
@@ -167,4 +171,120 @@ func containsTag(tags []string, target string) bool {
 		}
 	}
 	return false
+}
+
+// CreateProject inserts a new project row into SQLite. Returns ErrConflict on duplicate ID.
+func (s *SQLiteStore) CreateProject(ctx context.Context, rec ProjectRecord) (ProjectRecord, error) {
+	tagsJSON := marshalOrDefault(rec.Tags, "[]")
+	mediaJSON := marshalOrDefault(rec.Media, "[]")
+	linksJSON := marshalOrDefault(rec.ExternalLinks, "[]")
+	contentType := rec.ContentType
+	if contentType == "" {
+		contentType = "markdown"
+	}
+	featured := 0
+	if rec.Featured {
+		featured = 1
+	}
+	var latVal, lngVal any
+	if rec.Lat != nil {
+		latVal = *rec.Lat
+	}
+	if rec.Lng != nil {
+		lngVal = *rec.Lng
+	}
+
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO projects (
+			id, title_zh, title_en, subtitle_zh, subtitle_en,
+			description_zh, description_en, tags, cover_url, content_type,
+			media, external_links, location_name, lat, lng,
+			featured, sort_order, date, content_zh, content_en
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`,
+		rec.ID, rec.TitleZh, rec.TitleEn, rec.SubtitleZh, rec.SubtitleEn,
+		rec.DescriptionZh, rec.DescriptionEn, tagsJSON, rec.CoverURL, contentType,
+		mediaJSON, linksJSON, rec.LocationName, latVal, lngVal,
+		featured, rec.SortOrder, rec.Date, rec.ContentZh, rec.ContentEn,
+	)
+	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") || strings.Contains(err.Error(), "PRIMARY KEY constraint failed") {
+			return ProjectRecord{}, ErrConflict
+		}
+		return ProjectRecord{}, fmt.Errorf("insert project %q: %w", rec.ID, err)
+	}
+	return s.GetProjectByID(ctx, rec.ID)
+}
+
+// UpdateProject updates an existing project row in SQLite. Returns ErrNotFound if absent.
+func (s *SQLiteStore) UpdateProject(ctx context.Context, rec ProjectRecord) (ProjectRecord, error) {
+	tagsJSON := marshalOrDefault(rec.Tags, "[]")
+	mediaJSON := marshalOrDefault(rec.Media, "[]")
+	linksJSON := marshalOrDefault(rec.ExternalLinks, "[]")
+	contentType := rec.ContentType
+	if contentType == "" {
+		contentType = "markdown"
+	}
+	featured := 0
+	if rec.Featured {
+		featured = 1
+	}
+	var latVal, lngVal any
+	if rec.Lat != nil {
+		latVal = *rec.Lat
+	}
+	if rec.Lng != nil {
+		lngVal = *rec.Lng
+	}
+
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE projects SET
+			title_zh = ?, title_en = ?, subtitle_zh = ?, subtitle_en = ?,
+			description_zh = ?, description_en = ?, tags = ?, cover_url = ?, content_type = ?,
+			media = ?, external_links = ?, location_name = ?, lat = ?, lng = ?,
+			featured = ?, sort_order = ?, date = ?, content_zh = ?, content_en = ?,
+			updated_at = CURRENT_TIMESTAMP
+		WHERE id = ?
+	`,
+		rec.TitleZh, rec.TitleEn, rec.SubtitleZh, rec.SubtitleEn,
+		rec.DescriptionZh, rec.DescriptionEn, tagsJSON, rec.CoverURL, contentType,
+		mediaJSON, linksJSON, rec.LocationName, latVal, lngVal,
+		featured, rec.SortOrder, rec.Date, rec.ContentZh, rec.ContentEn,
+		rec.ID,
+	)
+	if err != nil {
+		return ProjectRecord{}, fmt.Errorf("update project %q: %w", rec.ID, err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return ProjectRecord{}, fmt.Errorf("rows affected update %q: %w", rec.ID, err)
+	}
+	if affected == 0 {
+		return ProjectRecord{}, ErrNotFound
+	}
+	return s.GetProjectByID(ctx, rec.ID)
+}
+
+// DeleteProject removes a project row from SQLite. Returns ErrNotFound if absent.
+func (s *SQLiteStore) DeleteProject(ctx context.Context, id string) error {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM projects WHERE id = ?`, id)
+	if err != nil {
+		return fmt.Errorf("delete project %q: %w", id, err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("rows affected delete %q: %w", id, err)
+	}
+	if affected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func marshalOrDefault(v any, fallback string) string {
+	b, err := json.Marshal(v)
+	if err != nil || string(b) == "null" {
+		return fallback
+	}
+	return string(b)
 }

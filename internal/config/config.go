@@ -29,6 +29,8 @@ type Config struct {
 	GeminiBaseURL      string
 	DeepSeekBaseURL    string
 	AIChatTimeout      time.Duration
+	AdminPasswordHash  string
+	JWTSecret          string
 }
 
 // DefaultAllowedOrigins is used when ALLOWED_ORIGINS is not configured.
@@ -109,5 +111,7 @@ func Load() (*Config, error) {
 		GeminiBaseURL:      strings.TrimRight(geminiBaseURL, "/"),
 		DeepSeekBaseURL:    strings.TrimRight(deepseekBaseURL, "/"),
 		AIChatTimeout:      chatTimeout,
+		AdminPasswordHash:  strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
+		JWTSecret:          strings.TrimSpace(os.Getenv("JWT_SECRET")),
 	}, nil
 }

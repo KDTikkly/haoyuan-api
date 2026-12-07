@@ -54,6 +54,8 @@ func main() {
 	defer chatLimiter.Stop()
 	visionLimiter := middleware.NewRateLimiter(rootCtx, 10, time.Minute, 5*time.Minute)
 	defer visionLimiter.Stop()
+	adminLoginLimiter := middleware.NewRateLimiter(rootCtx, 5, 15*time.Minute, 5*time.Minute)
+	defer adminLoginLimiter.Stop()
 
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
@@ -97,6 +99,7 @@ func main() {
 		handler.NewSteamHandler(steamSvc).RegisterRoutes(v1)
 		handler.NewAIHandler(aiSvc, chatLimiter, visionLimiter).RegisterRoutes(v1)
 		handler.NewGeoHandler().RegisterRoutes(v1)
+		handler.NewAdminHandler(sqliteStore, cfg.AdminPasswordHash, cfg.JWTSecret, adminLoginLimiter).RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{
