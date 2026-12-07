@@ -50,6 +50,10 @@ func main() {
 
 	globalLimiter := middleware.NewRateLimiter(rootCtx, 120, time.Minute, 5*time.Minute)
 	defer globalLimiter.Stop()
+	chatLimiter := middleware.NewRateLimiter(rootCtx, 5, time.Minute, 5*time.Minute)
+	defer chatLimiter.Stop()
+	visionLimiter := middleware.NewRateLimiter(rootCtx, 10, time.Minute, 5*time.Minute)
+	defer visionLimiter.Stop()
 
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
@@ -78,12 +82,21 @@ func main() {
 	})
 
 	steamSvc := service.NewSteamService(cfg.SteamAPIKey, cfg.SteamID)
+	aiSvc := service.NewAIService(service.AIServiceConfig{
+		GeminiAPIKey:    cfg.GeminiAPIKey,
+		DeepSeekAPIKey:  cfg.DeepSeekAPIKey,
+		GeminiBaseURL:   cfg.GeminiBaseURL,
+		DeepSeekBaseURL: cfg.DeepSeekBaseURL,
+		ChatTimeout:     cfg.AIChatTimeout,
+	})
 
 	v1 := r.Group("/api/v1")
 	{
 		handler.NewProjectsHandler(sqliteStore).RegisterRoutes(v1)
 		handler.NewGamingHandler(sqliteStore).RegisterRoutes(v1)
 		handler.NewSteamHandler(steamSvc).RegisterRoutes(v1)
+		handler.NewAIHandler(aiSvc, chatLimiter, visionLimiter).RegisterRoutes(v1)
+		handler.NewGeoHandler().RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{
