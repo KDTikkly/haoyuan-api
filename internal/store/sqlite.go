@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS projects (
 	content_type   TEXT NOT NULL DEFAULT 'markdown',
 	media          TEXT NOT NULL DEFAULT '[]',
 	external_links TEXT NOT NULL DEFAULT '[]',
+	location_name  TEXT NOT NULL DEFAULT '',
+	lat            REAL,
+	lng            REAL,
 	featured       INTEGER NOT NULL DEFAULT 0,
 	sort_order     INTEGER NOT NULL DEFAULT 0,
 	date           TEXT NOT NULL DEFAULT '',
@@ -140,9 +143,9 @@ func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, data seed.InitialData) er
 				INSERT INTO projects (
 					id, title_zh, title_en, subtitle_zh, subtitle_en,
 					description_zh, description_en, tags, cover_url, content_type,
-					media, external_links, featured, sort_order, date,
-					content_zh, content_en
-				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+					media, external_links, location_name, lat, lng,
+					featured, sort_order, date, content_zh, content_en
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`)
 			if err != nil {
 				return fmt.Errorf("prepare project seed: %w", err)
@@ -159,12 +162,19 @@ func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, data seed.InitialData) er
 				if contentType == "" {
 					contentType = "markdown"
 				}
+				var latVal, lngVal any
+				if p.Lat != nil {
+					latVal = *p.Lat
+				}
+				if p.Lng != nil {
+					lngVal = *p.Lng
+				}
 				if _, err := stmt.ExecContext(
 					ctx,
 					p.ID, p.TitleZh, p.TitleEn, p.SubtitleZh, p.SubtitleEn,
 					p.DescriptionZh, p.DescriptionEn, tagsJSON, p.CoverURL, contentType,
-					mediaJSON, linksJSON, featured, p.SortOrder, p.Date,
-					p.ContentZh, p.ContentEn,
+					mediaJSON, linksJSON, p.LocationName, latVal, lngVal,
+					featured, p.SortOrder, p.Date, p.ContentZh, p.ContentEn,
 				); err != nil {
 					_ = stmt.Close()
 					return fmt.Errorf("insert seed project %q: %w", p.ID, err)

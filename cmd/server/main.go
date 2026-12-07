@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"portfolio/internal/config"
+	"portfolio/internal/handler"
 	"portfolio/internal/middleware"
 	"portfolio/internal/seed"
 	"portfolio/internal/store"
@@ -74,6 +75,12 @@ func main() {
 			"db":             dbStatus,
 		})
 	})
+
+	v1 := r.Group("/api/v1")
+	{
+		handler.NewProjectsHandler(sqliteStore).RegisterRoutes(v1)
+		handler.NewGamingHandler(sqliteStore).RegisterRoutes(v1)
+	}
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
