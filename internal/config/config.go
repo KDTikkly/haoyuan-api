@@ -29,6 +29,7 @@ type Config struct {
 	GeminiBaseURL      string
 	DeepSeekBaseURL    string
 	AIChatTimeout      time.Duration
+	AdminUsername      string
 	AdminPasswordHash  string
 	JWTSecret          string
 }
@@ -98,6 +99,11 @@ func Load() (*Config, error) {
 		chatTimeout = time.Duration(sec) * time.Second
 	}
 
+	adminUsername := strings.TrimSpace(os.Getenv("ADMIN_USERNAME"))
+	if adminUsername == "" {
+		adminUsername = "haoyuan"
+	}
+
 	return &Config{
 		Port:               port,
 		Version:            version,
@@ -111,6 +117,7 @@ func Load() (*Config, error) {
 		GeminiBaseURL:      strings.TrimRight(geminiBaseURL, "/"),
 		DeepSeekBaseURL:    strings.TrimRight(deepseekBaseURL, "/"),
 		AIChatTimeout:      chatTimeout,
+		AdminUsername:      adminUsername,
 		AdminPasswordHash:  strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
 		JWTSecret:          strings.TrimSpace(os.Getenv("JWT_SECRET")),
 	}, nil

@@ -50,6 +50,28 @@ CREATE TABLE IF NOT EXISTS gaming_profiles (
 	sort_order INTEGER NOT NULL DEFAULT 0,
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS experiences (
+	id            TEXT PRIMARY KEY,
+	category      TEXT NOT NULL,
+	org_zh        TEXT NOT NULL DEFAULT '',
+	org_en        TEXT NOT NULL DEFAULT '',
+	role_zh       TEXT NOT NULL DEFAULT '',
+	role_en       TEXT NOT NULL DEFAULT '',
+	location_zh   TEXT NOT NULL DEFAULT '',
+	location_en   TEXT NOT NULL DEFAULT '',
+	lat           REAL,
+	lng           REAL,
+	start_date    TEXT NOT NULL,
+	end_date      TEXT NOT NULL DEFAULT 'present',
+	summary_zh    TEXT NOT NULL DEFAULT '',
+	summary_en    TEXT NOT NULL DEFAULT '',
+	highlights_zh TEXT NOT NULL DEFAULT '[]',
+	highlights_en TEXT NOT NULL DEFAULT '[]',
+	tags          TEXT NOT NULL DEFAULT '[]',
+	sort_order    INTEGER NOT NULL DEFAULT 0,
+	updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `
 
 // OpenSQLite opens (or creates) a SQLite database at dbPath, configures WAL + busy_timeout

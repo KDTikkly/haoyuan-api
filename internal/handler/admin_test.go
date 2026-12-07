@@ -18,6 +18,7 @@ import (
 )
 
 const (
+	testAdminUsername = "haoyuan"
 	testAdminPassword = "correct-horse-battery-staple"
 	testJWTSecret     = "0123456789abcdef0123456789abcdef" // 32 bytes
 )
@@ -33,7 +34,7 @@ func setupAdminTestRouter(t *testing.T, hash, secret string, limiter *middleware
 	r := gin.New()
 	v1 := r.Group("/api/v1")
 	NewProjectsHandler(s).RegisterRoutes(v1)
-	NewAdminHandler(s, hash, secret, limiter).RegisterRoutes(v1)
+	NewAdminHandler(s, testAdminUsername, hash, secret, limiter).RegisterRoutes(v1)
 	return r, s
 }
 
@@ -59,6 +60,60 @@ func TestAdmin_NotConfiguredReturns503(t *testing.T) {
 	r.ServeHTTP(w2, httptest.NewRequest(http.MethodPost, "/api/v1/admin/projects", strings.NewReader(`{}`)))
 	if w2.Code != http.StatusServiceUnavailable {
 		t.Fatalf("crud unconfigured expected 503, got %d", w2.Code)
+	}
+}
+
+func TestAdmin_LoginWithUsernameAndMeSession(t *testing.T) {
+	hash := makeTestBcryptHash(t, testAdminPassword)
+	r, _ := setupAdminTestRouter(t, hash, testJWTSecret, nil)
+
+	// Wrong username -> 401
+	wWrongUser := httptest.NewRecorder()
+	r.ServeHTTP(wWrongUser, httptest.NewRequest(http.MethodPost, "/api/v1/admin/login", strings.NewReader(`{"username":"intruder","password":"`+testAdminPassword+`"}`)))
+	if wWrongUser.Code != http.StatusUnauthorized {
+		t.Fatalf("wrong username expected 401, got %d", wWrongUser.Code)
+	}
+
+	// Correct username + password -> 200 with JWT
+	wLogin := httptest.NewRecorder()
+	r.ServeHTTP(wLogin, httptest.NewRequest(http.MethodPost, "/api/v1/admin/login", strings.NewReader(`{"username":"haoyuan","password":"`+testAdminPassword+`"}`)))
+	if wLogin.Code != http.StatusOK {
+		t.Fatalf("login expected 200, got %d: %s", wLogin.Code, wLogin.Body.String())
+	}
+	var loginResp struct {
+		Data struct {
+			Token     string `json:"token"`
+			Username  string `json:"username"`
+			ExpiresIn int    `json:"expires_in"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(wLogin.Body.Bytes(), &loginResp); err != nil {
+		t.Fatalf("unmarshal login: %v", err)
+	}
+	if loginResp.Data.Username != "haoyuan" || loginResp.Data.Token == "" {
+		t.Fatalf("unexpected login response: %+v", loginResp.Data)
+	}
+
+	// GET /api/v1/admin/me -> 200 with authenticated=true, username=haoyuan, expires_at non-empty
+	reqMe := httptest.NewRequest(http.MethodGet, "/api/v1/admin/me", nil)
+	reqMe.Header.Set("Authorization", "Bearer "+loginResp.Data.Token)
+	wMe := httptest.NewRecorder()
+	r.ServeHTTP(wMe, reqMe)
+	if wMe.Code != http.StatusOK {
+		t.Fatalf("/admin/me expected 200, got %d: %s", wMe.Code, wMe.Body.String())
+	}
+	var meResp struct {
+		Data struct {
+			Authenticated bool   `json:"authenticated"`
+			Username      string `json:"username"`
+			ExpiresAt     string `json:"expires_at"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(wMe.Body.Bytes(), &meResp); err != nil {
+		t.Fatalf("unmarshal /admin/me: %v", err)
+	}
+	if !meResp.Data.Authenticated || meResp.Data.Username != "haoyuan" || meResp.Data.ExpiresAt == "" {
+		t.Fatalf("unexpected /admin/me response: %+v", meResp.Data)
 	}
 }
 
@@ -104,7 +159,7 @@ func TestAdmin_JWTAuthRejectsMissingTamperedAndExpiredTokens(t *testing.T) {
 	}
 
 	// 2. Tampered token (signed with wrong secret)
-	badTok, _, _ := middleware.IssueAdminJWT("ffffffffffffffffffffffffffffffff", time.Now())
+	badTok, _, _ := middleware.IssueAdminJWT("ffffffffffffffffffffffffffffffff", testAdminUsername, time.Now())
 	req2 := httptest.NewRequest(http.MethodPost, "/api/v1/admin/projects", strings.NewReader(`{}`))
 	req2.Header.Set("Authorization", "Bearer "+badTok)
 	w2 := httptest.NewRecorder()

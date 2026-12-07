@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -22,9 +23,10 @@ const (
 
 var projectIDRe = regexp.MustCompile(`^[a-z0-9-]+$`)
 
-// AdminHandler manages admin login (bcrypt + JWT) and protected project CRUD endpoints.
+// AdminHandler manages admin login (bcrypt + JWT), session verification, and protected project CRUD endpoints.
 type AdminHandler struct {
 	store        *store.SQLiteStore
+	username     string
 	passwordHash string
 	jwtSecret    string
 	loginLimiter *middleware.RateLimiter
@@ -32,9 +34,14 @@ type AdminHandler struct {
 }
 
 // NewAdminHandler constructs an AdminHandler.
-func NewAdminHandler(s *store.SQLiteStore, passwordHash, jwtSecret string, loginLimiter *middleware.RateLimiter) *AdminHandler {
+func NewAdminHandler(s *store.SQLiteStore, username, passwordHash, jwtSecret string, loginLimiter *middleware.RateLimiter) *AdminHandler {
+	u := strings.TrimSpace(username)
+	if u == "" {
+		u = "haoyuan"
+	}
 	return &AdminHandler{
 		store:        s,
+		username:     u,
 		passwordHash: strings.TrimSpace(passwordHash),
 		jwtSecret:    strings.TrimSpace(jwtSecret),
 		loginLimiter: loginLimiter,
@@ -42,7 +49,7 @@ func NewAdminHandler(s *store.SQLiteStore, passwordHash, jwtSecret string, login
 	}
 }
 
-// RegisterRoutes mounts /admin/login and JWT-protected /admin/projects CRUD onto rg (e.g. /api/v1).
+// RegisterRoutes mounts /admin/login, /admin/me, and JWT-protected /admin/projects CRUD onto rg (e.g. /api/v1).
 func (h *AdminHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	admin := rg.Group("/admin")
 	{
@@ -55,6 +62,7 @@ func (h *AdminHandler) RegisterRoutes(rg *gin.RouterGroup) {
 		protected := admin.Group("")
 		protected.Use(middleware.RequireAdminJWT(h.jwtSecret))
 		{
+			protected.GET("/me", h.Me)
 			protected.POST("/projects", h.CreateProject)
 			protected.PUT("/projects/:id", h.UpdateProject)
 			protected.DELETE("/projects/:id", h.DeleteProject)
@@ -67,6 +75,7 @@ func (h *AdminHandler) isConfigured() bool {
 }
 
 type adminLoginReq struct {
+	Username string `json:"username"`
 	Password string `json:"password"`
 }
 
@@ -84,12 +93,19 @@ func (h *AdminHandler) Login(c *gin.Context) {
 		return
 	}
 
+	if u := strings.TrimSpace(req.Username); u != "" {
+		if subtle.ConstantTimeCompare([]byte(u), []byte(h.username)) != 1 {
+			middleware.Error(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "invalid admin credentials")
+			return
+		}
+	}
+
 	if req.Password == "" || bcrypt.CompareHashAndPassword([]byte(h.passwordHash), []byte(req.Password)) != nil {
-		middleware.Error(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "invalid admin password")
+		middleware.Error(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "invalid admin credentials")
 		return
 	}
 
-	token, expiresIn, err := middleware.IssueAdminJWT(h.jwtSecret, h.now())
+	token, expiresIn, err := middleware.IssueAdminJWT(h.jwtSecret, h.username, h.now())
 	if err != nil {
 		middleware.Error(c, http.StatusInternalServerError, "TOKEN_ISSUE_FAILED", "failed to issue admin token")
 		return
@@ -97,7 +113,20 @@ func (h *AdminHandler) Login(c *gin.Context) {
 
 	middleware.OK(c, gin.H{
 		"token":      token,
+		"username":   h.username,
 		"expires_in": expiresIn,
+	})
+}
+
+// Me handles GET /api/v1/admin/me to verify and restore active developer sessions.
+func (h *AdminHandler) Me(c *gin.Context) {
+	username, _ := c.Get("admin_subject")
+	expiresAt, _ := c.Get("admin_expires_at")
+
+	middleware.OK(c, gin.H{
+		"authenticated": true,
+		"username":      username,
+		"expires_at":    expiresAt,
 	})
 }
 

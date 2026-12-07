@@ -99,7 +99,8 @@ func main() {
 		handler.NewSteamHandler(steamSvc).RegisterRoutes(v1)
 		handler.NewAIHandler(aiSvc, chatLimiter, visionLimiter).RegisterRoutes(v1)
 		handler.NewGeoHandler().RegisterRoutes(v1)
-		handler.NewAdminHandler(sqliteStore, cfg.AdminPasswordHash, cfg.JWTSecret, adminLoginLimiter).RegisterRoutes(v1)
+		handler.NewAdminHandler(sqliteStore, cfg.AdminUsername, cfg.AdminPasswordHash, cfg.JWTSecret, adminLoginLimiter).RegisterRoutes(v1)
+		handler.NewExperienceHandler(sqliteStore, cfg.JWTSecret).RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{

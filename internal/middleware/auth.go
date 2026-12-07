@@ -17,15 +17,19 @@ const (
 	AdminTokenTTL   = 2 * time.Hour
 )
 
-// IssueAdminJWT signs a 2-hour HS256 JWT for the admin user.
-func IssueAdminJWT(secret string, now time.Time) (string, int, error) {
+// IssueAdminJWT signs a 2-hour HS256 JWT for the given admin username subject.
+func IssueAdminJWT(secret, subject string, now time.Time) (string, int, error) {
 	if len(secret) < MinJWTSecretLen {
 		return "", 0, fmt.Errorf("jwt secret must be at least %d bytes", MinJWTSecretLen)
+	}
+	sub := strings.TrimSpace(subject)
+	if sub == "" {
+		sub = "haoyuan"
 	}
 
 	claims := jwt.RegisteredClaims{
 		Issuer:    JWTIssuer,
-		Subject:   "admin",
+		Subject:   sub,
 		IssuedAt:  jwt.NewNumericDate(now),
 		ExpiresAt: jwt.NewNumericDate(now.Add(AdminTokenTTL)),
 	}
@@ -78,6 +82,9 @@ func RequireAdminJWT(jwtSecret string) gin.HandlerFunc {
 		}
 
 		c.Set("admin_subject", claims.Subject)
+		if claims.ExpiresAt != nil {
+			c.Set("admin_expires_at", claims.ExpiresAt.Time.UTC().Format(time.RFC3339))
+		}
 		c.Next()
 	}
 }
