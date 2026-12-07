@@ -15,6 +15,7 @@ import (
 	"portfolio/internal/handler"
 	"portfolio/internal/middleware"
 	"portfolio/internal/seed"
+	"portfolio/internal/service"
 	"portfolio/internal/store"
 )
 
@@ -76,10 +77,13 @@ func main() {
 		})
 	})
 
+	steamSvc := service.NewSteamService(cfg.SteamAPIKey, cfg.SteamID)
+
 	v1 := r.Group("/api/v1")
 	{
 		handler.NewProjectsHandler(sqliteStore).RegisterRoutes(v1)
 		handler.NewGamingHandler(sqliteStore).RegisterRoutes(v1)
+		handler.NewSteamHandler(steamSvc).RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{

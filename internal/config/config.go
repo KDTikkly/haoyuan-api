@@ -14,6 +14,8 @@ type Config struct {
 	DBPath             string
 	AllowedOrigins     []string
 	AllowedOriginRegex *regexp.Regexp
+	SteamAPIKey        string
+	SteamID            string
 }
 
 // DefaultAllowedOrigins is used when ALLOWED_ORIGINS is not configured.
@@ -68,5 +70,7 @@ func Load() (*Config, error) {
 		DBPath:             dbPath,
 		AllowedOrigins:     origins,
 		AllowedOriginRegex: originRegex,
+		SteamAPIKey:        strings.TrimSpace(os.Getenv("STEAM_API_KEY")),
+		SteamID:            strings.TrimSpace(os.Getenv("STEAM_ID")),
 	}, nil
 }

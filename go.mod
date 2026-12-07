@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/gin-contrib/cors v1.7.2
 	github.com/gin-gonic/gin v1.10.0
+	golang.org/x/sync v0.24.0
 	modernc.org/sqlite v1.64.0
 )
 

@@ -75,10 +75,9 @@ func TestRateLimiter_BackgroundCleanupEvictsStaleEntries(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	current := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
-	rl := NewRateLimiter(ctx, 5, 10*time.Millisecond, 15*time.Millisecond)
+	// entryTTL = 2 * window = 40ms; cleanup ticker fires every 15ms
+	rl := NewRateLimiter(ctx, 5, 20*time.Millisecond, 15*time.Millisecond)
 	defer rl.Stop()
-	rl.now = func() time.Time { return current }
 
 	rl.Allow("198.51.100.1")
 	rl.Allow("198.51.100.2")
@@ -86,14 +85,12 @@ func TestRateLimiter_BackgroundCleanupEvictsStaleEntries(t *testing.T) {
 		t.Fatalf("expected 2 tracked IPs, got %d", got)
 	}
 
-	// Advance virtual clock beyond entryTTL (2 * window = 20ms) and wait for ticker cleanup
-	current = current.Add(time.Minute)
 	deadline := time.Now().Add(500 * time.Millisecond)
 	for time.Now().Before(deadline) {
 		if rl.Size() == 0 {
 			return
 		}
-		time.Sleep(10 * time.Millisecond)
+		time.Sleep(15 * time.Millisecond)
 	}
 	t.Fatalf("expected stale IP entries to be evicted by background cleanup, still have %d", rl.Size())
 }
