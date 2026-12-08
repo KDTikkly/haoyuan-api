@@ -13,24 +13,30 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"portfolio/internal/middleware"
+	"portfolio/internal/service"
 	"portfolio/internal/store"
 )
 
 const (
-	maxAdminLoginBytes   = 4 * 1024        // 4KB
-	maxAdminProjectBytes = 2 * 1024 * 1024 // 2MB (allows rich bilingual Markdown)
+	maxAdminLoginBytes       = 4 * 1024        // 4KB
+	maxGoogleAdminLoginBytes = 16 * 1024       // 16KB (Google ID token JWT + JSON wrapper)
+	maxAdminProjectBytes     = 2 * 1024 * 1024 // 2MB (allows rich bilingual Markdown)
 )
 
 var projectIDRe = regexp.MustCompile(`^[a-z0-9-]+$`)
 
-// AdminHandler manages admin login (bcrypt + JWT), session verification, and protected project CRUD endpoints.
+// AdminHandler manages admin login (bcrypt + Google ID Token + JWT), session verification, and protected project CRUD endpoints.
 type AdminHandler struct {
-	store        *store.SQLiteStore
-	username     string
-	passwordHash string
-	jwtSecret    string
-	loginLimiter *middleware.RateLimiter
-	now          func() time.Time
+	store               *store.SQLiteStore
+	username            string
+	passwordHash        string
+	jwtSecret           string
+	loginLimiter        *middleware.RateLimiter
+	googleClientID      string
+	allowedGoogleEmails map[string]struct{}
+	googleVerifier      service.GoogleTokenVerifier
+	googleLoginLimiter  *middleware.RateLimiter
+	now                 func() time.Time
 }
 
 // NewAdminHandler constructs an AdminHandler.
@@ -49,7 +55,27 @@ func NewAdminHandler(s *store.SQLiteStore, username, passwordHash, jwtSecret str
 	}
 }
 
-// RegisterRoutes mounts /admin/login, /admin/me, and JWT-protected /admin/projects CRUD onto rg (e.g. /api/v1).
+// WithGoogleAuth configures Google ID Token login with an exact-match email whitelist and dedicated rate limiter.
+func (h *AdminHandler) WithGoogleAuth(
+	clientID string,
+	allowedEmails []string,
+	verifier service.GoogleTokenVerifier,
+	limiter *middleware.RateLimiter,
+) *AdminHandler {
+	h.googleClientID = strings.TrimSpace(clientID)
+	h.googleVerifier = verifier
+	h.googleLoginLimiter = limiter
+	h.allowedGoogleEmails = make(map[string]struct{}, len(allowedEmails))
+	for _, raw := range allowedEmails {
+		normalized := strings.ToLower(strings.TrimSpace(raw))
+		if normalized != "" {
+			h.allowedGoogleEmails[normalized] = struct{}{}
+		}
+	}
+	return h
+}
+
+// RegisterRoutes mounts /admin/login, /admin/google-login, /admin/me, and JWT-protected /admin/projects CRUD onto rg (e.g. /api/v1).
 func (h *AdminHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	admin := rg.Group("/admin")
 	{
@@ -57,6 +83,12 @@ func (h *AdminHandler) RegisterRoutes(rg *gin.RouterGroup) {
 			admin.POST("/login", h.loginLimiter.Middleware(), h.Login)
 		} else {
 			admin.POST("/login", h.Login)
+		}
+
+		if h.googleLoginLimiter != nil {
+			admin.POST("/google-login", h.googleLoginLimiter.Middleware(), h.GoogleLogin)
+		} else {
+			admin.POST("/google-login", h.GoogleLogin)
 		}
 
 		protected := admin.Group("")
@@ -74,9 +106,28 @@ func (h *AdminHandler) isConfigured() bool {
 	return h.passwordHash != "" && len(h.jwtSecret) >= middleware.MinJWTSecretLen
 }
 
+func (h *AdminHandler) isGoogleConfigured() bool {
+	return h.googleClientID != "" &&
+		len(h.jwtSecret) >= middleware.MinJWTSecretLen &&
+		h.googleVerifier != nil
+}
+
+func (h *AdminHandler) isAllowedGoogleEmail(email string) bool {
+	normalized := strings.ToLower(strings.TrimSpace(email))
+	if normalized == "" || len(h.allowedGoogleEmails) == 0 {
+		return false
+	}
+	_, ok := h.allowedGoogleEmails[normalized]
+	return ok
+}
+
 type adminLoginReq struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
+}
+
+type adminGoogleLoginReq struct {
+	Credential string `json:"credential"`
 }
 
 // Login handles POST /api/v1/admin/login.
@@ -115,6 +166,57 @@ func (h *AdminHandler) Login(c *gin.Context) {
 		"token":      token,
 		"username":   h.username,
 		"expires_in": expiresIn,
+	})
+}
+
+// GoogleLogin handles POST /api/v1/admin/google-login.
+func (h *AdminHandler) GoogleLogin(c *gin.Context) {
+	if !h.isGoogleConfigured() {
+		middleware.Error(c, http.StatusServiceUnavailable, "GOOGLE_AUTH_NOT_CONFIGURED", "google admin authentication is not configured")
+		return
+	}
+
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxGoogleAdminLoginBytes)
+	var req adminGoogleLoginReq
+	if err := json.NewDecoder(c.Request.Body).Decode(&req); err != nil {
+		middleware.Error(c, http.StatusBadRequest, "INVALID_JSON", "invalid JSON request body")
+		return
+	}
+
+	credential := strings.TrimSpace(req.Credential)
+	if credential == "" {
+		middleware.Error(c, http.StatusBadRequest, "MISSING_CREDENTIAL", "credential is required")
+		return
+	}
+
+	identity, err := h.googleVerifier.Verify(c.Request.Context(), credential)
+	if err != nil || identity == nil || !identity.EmailVerified {
+		middleware.Error(c, http.StatusUnauthorized, "INVALID_GOOGLE_TOKEN", "invalid or unverified google credential")
+		return
+	}
+
+	email := strings.ToLower(strings.TrimSpace(identity.Email))
+	if email == "" {
+		middleware.Error(c, http.StatusUnauthorized, "INVALID_GOOGLE_TOKEN", "invalid or unverified google credential")
+		return
+	}
+
+	if !h.isAllowedGoogleEmail(email) {
+		middleware.Error(c, http.StatusForbidden, "ADMIN_FORBIDDEN", "account does not have administrator privileges")
+		return
+	}
+
+	token, expiresIn, err := middleware.IssueAdminJWT(h.jwtSecret, email, h.now())
+	if err != nil {
+		middleware.Error(c, http.StatusInternalServerError, "TOKEN_ISSUE_FAILED", "failed to issue admin token")
+		return
+	}
+
+	middleware.OK(c, gin.H{
+		"token":      token,
+		"expires_in": expiresIn,
+		"username":   email,
+		"provider":   "google",
 	})
 }
 

@@ -32,6 +32,8 @@ type Config struct {
 	AdminUsername      string
 	AdminPasswordHash  string
 	JWTSecret          string
+	GoogleClientID     string
+	AdminGoogleEmails  []string
 }
 
 // DefaultAllowedOrigins is used when ALLOWED_ORIGINS is not configured.
@@ -104,6 +106,22 @@ func Load() (*Config, error) {
 		adminUsername = "haoyuan"
 	}
 
+	var adminGoogleEmails []string
+	if rawEmails := strings.TrimSpace(os.Getenv("ADMIN_GOOGLE_EMAILS")); rawEmails != "" {
+		seen := make(map[string]struct{})
+		for _, part := range strings.Split(rawEmails, ",") {
+			normalized := strings.ToLower(strings.TrimSpace(part))
+			if normalized == "" {
+				continue
+			}
+			if _, exists := seen[normalized]; exists {
+				continue
+			}
+			seen[normalized] = struct{}{}
+			adminGoogleEmails = append(adminGoogleEmails, normalized)
+		}
+	}
+
 	return &Config{
 		Port:               port,
 		Version:            version,
@@ -120,5 +138,7 @@ func Load() (*Config, error) {
 		AdminUsername:      adminUsername,
 		AdminPasswordHash:  strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
 		JWTSecret:          strings.TrimSpace(os.Getenv("JWT_SECRET")),
+		GoogleClientID:     strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
+		AdminGoogleEmails:  adminGoogleEmails,
 	}, nil
 }
