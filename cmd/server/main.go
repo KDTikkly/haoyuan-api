@@ -56,6 +56,8 @@ func main() {
 	defer visionLimiter.Stop()
 	adminLoginLimiter := middleware.NewRateLimiter(rootCtx, 5, 15*time.Minute, 5*time.Minute)
 	defer adminLoginLimiter.Stop()
+	googleLoginLimiter := middleware.NewRateLimiter(rootCtx, 10, 15*time.Minute, 5*time.Minute)
+	defer googleLoginLimiter.Stop()
 
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
@@ -91,6 +93,7 @@ func main() {
 		DeepSeekBaseURL: cfg.DeepSeekBaseURL,
 		ChatTimeout:     cfg.AIChatTimeout,
 	})
+	googleVerifier := service.NewGoogleIDTokenVerifier(cfg.GoogleClientID)
 
 	v1 := r.Group("/api/v1")
 	{
@@ -99,7 +102,9 @@ func main() {
 		handler.NewSteamHandler(steamSvc).RegisterRoutes(v1)
 		handler.NewAIHandler(aiSvc, chatLimiter, visionLimiter).RegisterRoutes(v1)
 		handler.NewGeoHandler().RegisterRoutes(v1)
-		handler.NewAdminHandler(sqliteStore, cfg.AdminUsername, cfg.AdminPasswordHash, cfg.JWTSecret, adminLoginLimiter).RegisterRoutes(v1)
+		handler.NewAdminHandler(sqliteStore, cfg.AdminUsername, cfg.AdminPasswordHash, cfg.JWTSecret, adminLoginLimiter).
+			WithGoogleAuth(cfg.GoogleClientID, cfg.AdminGoogleEmails, googleVerifier, googleLoginLimiter).
+			RegisterRoutes(v1)
 		handler.NewExperienceHandler(sqliteStore, cfg.JWTSecret).RegisterRoutes(v1)
 	}
 
