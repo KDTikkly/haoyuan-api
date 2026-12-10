@@ -109,7 +109,7 @@ func TestSQLiteStore_SeedIfEmptyIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestSQLiteStore_ExperiencesSeedAndCleanupIdempotent(t *testing.T) {
+func TestSQLiteStore_ExperiencesSeedIdempotent(t *testing.T) {
 	s, err := OpenSQLite(":memory:")
 	if err != nil {
 		t.Fatalf("OpenSQLite(:memory:) failed: %v", err)
@@ -117,20 +117,6 @@ func TestSQLiteStore_ExperiencesSeedAndCleanupIdempotent(t *testing.T) {
 	defer s.Close()
 
 	ctx := context.Background()
-
-	// Pre-populate a legacy Engineering Physics RA record that must be purged idempotently.
-	if _, err := s.CreateExperience(ctx, ExperienceRecord{
-		ID:        "sztu-engineering-physics-ra",
-		Category:  "research",
-		OrgZh:     "深圳技术大学 工程物理学院",
-		OrgEn:     "SZTU College of Engineering Physics",
-		RoleZh:    "研究助理（科研项目管理）",
-		RoleEn:    "Research Assistant",
-		StartDate: "2023-03",
-		EndDate:   "2023-09",
-	}); err != nil {
-		t.Fatalf("pre-insert legacy RA record: %v", err)
-	}
 
 	data, err := seed.LoadDefault()
 	if err != nil {
@@ -148,7 +134,6 @@ func TestSQLiteStore_ExperiencesSeedAndCleanupIdempotent(t *testing.T) {
 		t.Fatalf("second SeedIfEmpty failed: %v", err)
 	}
 
-	// 1. Legacy Engineering Physics RA record must be gone.
 	all, err := s.ListExperiences(ctx, "")
 	if err != nil {
 		t.Fatalf("ListExperiences: %v", err)
@@ -156,31 +141,29 @@ func TestSQLiteStore_ExperiencesSeedAndCleanupIdempotent(t *testing.T) {
 	if len(all) != len(data.Experiences) {
 		t.Fatalf("expected %d seeded experiences after idempotent re-seed, got %d", len(data.Experiences), len(all))
 	}
-	for _, exp := range all {
-		if exp.ID == "sztu-engineering-physics-ra" || exp.OrgZh == "深圳技术大学 工程物理学院" {
-			t.Fatalf("legacy Engineering Physics RA record was not removed: %+v", exp)
-		}
-	}
 
-	// 2. Work items must be reverse-chronological: PikPak (2026-04) #1, Tencent Bodian (2026-01) #2.
+	// Work items must be reverse-chronological: PikPak (2026-04) -> Tencent Bodian (2026-01) -> Engineering Physics RA (2025-06) -> Qiyue -> Bank of China.
 	works, err := s.ListExperiences(ctx, "work")
 	if err != nil {
 		t.Fatalf("ListExperiences(work): %v", err)
 	}
-	if len(works) < 4 {
-		t.Fatalf("expected at least 4 work experiences, got %d", len(works))
+	expectedWorkIDs := []string{
+		"xunlei-pikpak",
+		"tencent-bodian",
+		"sztu-engineering-physics-ra",
+		"qiyue-optoelectronics",
+		"bank-of-china",
 	}
-	if works[0].ID != "xunlei-pikpak" || works[0].StartDate != "2026-04" {
-		t.Fatalf("expected work[0] to be xunlei-pikpak (2026-04), got %s (%s)", works[0].ID, works[0].StartDate)
+	if len(works) != len(expectedWorkIDs) {
+		t.Fatalf("expected %d work experiences, got %d", len(expectedWorkIDs), len(works))
 	}
-	if works[1].ID != "tencent-bodian" || works[1].StartDate != "2026-01" {
-		t.Fatalf("expected work[1] to be tencent-bodian (2026-01), got %s (%s)", works[1].ID, works[1].StartDate)
-	}
-	if works[2].ID != "qiyue-optoelectronics" || works[3].ID != "bank-of-china" {
-		t.Fatalf("expected qiyue-optoelectronics and bank-of-china next, got %s, %s", works[2].ID, works[3].ID)
+	for i, wantID := range expectedWorkIDs {
+		if works[i].ID != wantID {
+			t.Fatalf("work[%d]: expected %s, got %s", i, wantID, works[i].ID)
+		}
 	}
 
-	// 3. Preserved research (ICMC + ACG Club) must still exist.
+	// Preserved research (ICMC + ACG Club) must still exist.
 	research, err := s.ListExperiences(ctx, "research")
 	if err != nil {
 		t.Fatalf("ListExperiences(research): %v", err)

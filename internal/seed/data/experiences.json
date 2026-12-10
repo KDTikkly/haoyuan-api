@@ -68,6 +68,37 @@
     "sort_order": 20
   },
   {
+    "id": "sztu-engineering-physics-ra",
+    "category": "work",
+    "org_zh": "深圳技术大学 · 工程物理学院",
+    "org_en": "Shenzhen Technology University · College of Engineering Physics",
+    "role_zh": "研究助理（科研项目管理）",
+    "role_en": "Research Assistant (Research Project Management)",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.6976,
+    "lng": 114.3987,
+    "start_date": "2025-06",
+    "end_date": "2025-12",
+    "summary_zh": "参与超快激光实验平台“从 0 到 1”搭建，统筹数十项精密光学元件选型与供应商采购进度，并定位复杂系统非线性干扰保障稳定锁模。",
+    "summary_en": "Built an ultrafast laser experimental platform from 0 to 1, coordinating optical component selection and procurement while isolating nonlinear interference for stable mode-locking.",
+    "highlights_zh": [
+      "资源统筹与跨职能协同：参与超快激光实验平台“从 0 到 1”的搭建。在资源受限环境下，高效协同供应商、采购及技术团队，主导数十项精密光学元件（光谱仪、光纤器件等）的选型论证；通过供应商比选与进度管控，显著缩短采购周期，保障关键科研节点落地。",
+      "逻辑分析与抗压执行：在高频调试阶段，通过严谨的实验设计与逻辑分析，定位复杂系统的非线性干扰因素，确保系统准直与稳定锁模，展现了在极端复杂环境下的底层逻辑分析能力与抗压执行力。"
+    ],
+    "highlights_en": [
+      "Resource Coordination & Cross-Functional Collaboration: Contributed to building an ultrafast laser experimental platform from 0 to 1. Under resource constraints, coordinated suppliers, procurement, and engineering teams to lead selection and validation of dozens of precision optical components (spectrometers, fiber-optic devices, etc.), significantly shortening procurement lead times and securing key research milestones.",
+      "Analytical Debugging & Execution Under Pressure: During high-frequency tuning, applied rigorous experimental design and root-cause analysis to isolate nonlinear interference factors, achieving beam alignment and stable mode-locking under complex conditions."
+    ],
+    "tags": [
+      "Project Management",
+      "Vendor Management",
+      "Ultrafast Laser",
+      "Root-Cause Analysis"
+    ],
+    "sort_order": 25
+  },
+  {
     "id": "qiyue-optoelectronics",
     "category": "work",
     "org_zh": "深圳市启悦光电有限公司",
@@ -310,8 +341,8 @@
     "location_en": "Shenzhen, CN",
     "lat": 22.5431,
     "lng": 114.0579,
-    "start_date": "2023-05",
-    "end_date": "2023-06",
+    "start_date": "2021-10",
+    "end_date": "2021-12",
     "summary_zh": "“正大杯”全国大学生市场调查与分析大赛核心成员（获专业技能证书），累计获 Google Advanced Data Analytics 等 24 项证书。",
     "summary_en": "Core member of the China National Market Research Competition (Professional Skills Certificate), alongside 24 certificates including Google Advanced Data Analytics.",
     "highlights_zh": [

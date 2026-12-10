@@ -234,18 +234,6 @@ func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, data seed.InitialData) er
 		}
 	}
 
-	// Idempotently remove deprecated Engineering Physics RA record on both fresh and existing DBs.
-	if _, err := tx.ExecContext(ctx, `
-		DELETE FROM experiences
-		WHERE id LIKE '%engineering-physics%'
-		   OR id LIKE '%physics-ra%'
-		   OR org_zh LIKE '%工程物理学院%'
-		   OR org_en LIKE '%Engineering Physics%'
-		   OR role_zh LIKE '%科研项目管理%'
-	`); err != nil {
-		return fmt.Errorf("cleanup deprecated experiences: %w", err)
-	}
-
 	if len(data.Experiences) > 0 {
 		stmt, err := tx.PrepareContext(ctx, `
 			INSERT OR IGNORE INTO experiences (
