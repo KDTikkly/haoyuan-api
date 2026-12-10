@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// FS embeds the authoritative projects.json, gaming.json, and all Markdown files.
+// FS embeds the authoritative projects.json, gaming.json, experiences.json, and all Markdown files.
 //
-//go:embed data/projects.json data/gaming.json data/content/*.md
+//go:embed data/projects.json data/gaming.json data/experiences.json data/content/*.md
 var FS embed.FS
 
 // LocationSeed represents optional geographic coordinates for a project.
@@ -52,10 +52,33 @@ type GamingProfileSeed struct {
 	SortOrder   int
 }
 
+// ExperienceSeed represents a single experience row to be seeded into the experiences table.
+type ExperienceSeed struct {
+	ID               string
+	Category         string
+	OrgZh            string
+	OrgEn            string
+	RoleZh           string
+	RoleEn           string
+	LocationZh       string
+	LocationEn       string
+	Lat              *float64
+	Lng              *float64
+	StartDate        string
+	EndDate          string
+	SummaryZh        string
+	SummaryEn        string
+	HighlightsZhJSON string
+	HighlightsEnJSON string
+	TagsJSON         string
+	SortOrder        int
+}
+
 // InitialData bundles the default datasets used by Store.SeedIfEmpty.
 type InitialData struct {
 	Projects       []ProjectSeed
 	GamingProfiles []GamingProfileSeed
+	Experiences    []ExperienceSeed
 }
 
 type rawI18n struct {
@@ -84,7 +107,28 @@ type rawGamingMeta struct {
 	ReviewMarkdown string `json:"reviewMarkdown"`
 }
 
-// LoadDefault parses the embedded projects.json, gaming.json, and Markdown content files.
+type rawExperience struct {
+	ID           string          `json:"id"`
+	Category     string          `json:"category"`
+	OrgZh        string          `json:"org_zh"`
+	OrgEn        string          `json:"org_en"`
+	RoleZh       string          `json:"role_zh"`
+	RoleEn       string          `json:"role_en"`
+	LocationZh   string          `json:"location_zh"`
+	LocationEn   string          `json:"location_en"`
+	Lat          *float64        `json:"lat,omitempty"`
+	Lng          *float64        `json:"lng,omitempty"`
+	StartDate    string          `json:"start_date"`
+	EndDate      string          `json:"end_date"`
+	SummaryZh    string          `json:"summary_zh"`
+	SummaryEn    string          `json:"summary_en"`
+	HighlightsZh json.RawMessage `json:"highlights_zh"`
+	HighlightsEn json.RawMessage `json:"highlights_en"`
+	Tags         json.RawMessage `json:"tags"`
+	SortOrder    int             `json:"sort_order"`
+}
+
+// LoadDefault parses the embedded projects.json, gaming.json, experiences.json, and Markdown content files.
 func LoadDefault() (InitialData, error) {
 	projectsRawBytes, err := FS.ReadFile("data/projects.json")
 	if err != nil {
@@ -162,9 +206,52 @@ func LoadDefault() (InitialData, error) {
 		})
 	}
 
+	expRawBytes, err := FS.ReadFile("data/experiences.json")
+	if err != nil {
+		return InitialData{}, fmt.Errorf("read embedded experiences.json: %w", err)
+	}
+
+	var rawExperiences []rawExperience
+	if err := json.Unmarshal(expRawBytes, &rawExperiences); err != nil {
+		return InitialData{}, fmt.Errorf("unmarshal embedded experiences.json: %w", err)
+	}
+
+	experiences := make([]ExperienceSeed, 0, len(rawExperiences))
+	for i, re := range rawExperiences {
+		sortOrder := re.SortOrder
+		if sortOrder == 0 {
+			sortOrder = (i + 1) * 10
+		}
+		endDate := strings.TrimSpace(re.EndDate)
+		if endDate == "" {
+			endDate = "present"
+		}
+		experiences = append(experiences, ExperienceSeed{
+			ID:               re.ID,
+			Category:         re.Category,
+			OrgZh:            re.OrgZh,
+			OrgEn:            re.OrgEn,
+			RoleZh:           re.RoleZh,
+			RoleEn:           re.RoleEn,
+			LocationZh:       re.LocationZh,
+			LocationEn:       re.LocationEn,
+			Lat:              re.Lat,
+			Lng:              re.Lng,
+			StartDate:        re.StartDate,
+			EndDate:          endDate,
+			SummaryZh:        re.SummaryZh,
+			SummaryEn:        re.SummaryEn,
+			HighlightsZhJSON: rawOrDefault(re.HighlightsZh, "[]"),
+			HighlightsEnJSON: rawOrDefault(re.HighlightsEn, "[]"),
+			TagsJSON:         rawOrDefault(re.Tags, "[]"),
+			SortOrder:        sortOrder,
+		})
+	}
+
 	return InitialData{
 		Projects:       projects,
 		GamingProfiles: gamingProfiles,
+		Experiences:    experiences,
 	}, nil
 }
 

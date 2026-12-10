@@ -1,0 +1,332 @@
+[
+  {
+    "id": "xunlei-pikpak",
+    "category": "work",
+    "org_zh": "迅雷｜PikPak",
+    "org_en": "Xunlei | PikPak",
+    "role_zh": "海外产品实习生",
+    "role_en": "Overseas Product Intern",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.5431,
+    "lng": 114.0579,
+    "start_date": "2026-04",
+    "end_date": "2026-10",
+    "summary_zh": "主导多智能体（Multi-Agent）自动化业务系统设计与前端开发，并深度参与 PikPak 海外增长、俄罗斯市场调研及 PikVault 双端多语种本地化。",
+    "summary_en": "Led Multi-Agent automation workflow architecture and frontend development while contributing to overseas growth, Russia market research, and PikVault cross-platform localization.",
+    "highlights_zh": [
+      "AI 自动化系统主导开发：主导搭建多智能体（Multi-Agent）工作流，负责自动化商务拓展（BD）系统与自动化接入 AI 的客户支持系统的架构设计与前端开发，提升海外业务拓展与客服响应效率。",
+      "海外运营与增长：参与 X 和 Meta 平台运营及广告投放；实习期间，产品整体营收较期初增长 300%（团队成果）。",
+      "海外市场调研：参与 PikPak 俄罗斯市场调研，通过俄语问卷洞察用户动机、核心场景、替代工具及订阅定价与支付障碍，为产品体验与商业化优化提供参考。",
+      "移动端设计与本地化：协助 PikVault iOS／Android 双端设计执行与走查，记录界面与文案差异；按文案 Key 核对跨端表达，完成 10 种共同语言范围内的文案对齐与修订记录。"
+    ],
+    "highlights_en": [
+      "AI Automation Systems Leadership: Led Multi-Agent workflow architecture and frontend development for both an automated Business Development (BD) system and an AI-integrated automated customer support system, improving overseas outreach and support efficiency.",
+      "Overseas Operations & Growth: Participated in X and Meta operations and paid acquisition; overall product revenue grew 300% during the internship (team outcome).",
+      "Overseas Market Research: Contributed to PikPak Russia market research via Russian-language surveys examining user motivations, core use cases, alternatives, subscription pricing, and payment friction to inform product and monetization improvements.",
+      "Mobile Design QA & Localization: Assisted with PikVault iOS/Android design execution and walkthroughs, logging UI and copy discrepancies and aligning copy across 10 shared languages by localization keys."
+    ],
+    "tags": [
+      "Multi-Agent",
+      "AI Product",
+      "React",
+      "Vue 3",
+      "TypeScript",
+      "Go",
+      "SQLite WAL",
+      "X / Meta",
+      "Localization"
+    ],
+    "sort_order": 10
+  },
+  {
+    "id": "tencent-bodian",
+    "category": "work",
+    "org_zh": "腾讯波点",
+    "org_en": "Tencent Bodian",
+    "role_zh": "校园推广大使",
+    "role_en": "Campus Ambassador",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.5431,
+    "lng": 114.0579,
+    "start_date": "2026-01",
+    "end_date": "2026-03",
+    "summary_zh": "负责校园推广 KOL 拓展与拉新增长，为拉新活动储备优质合作人选并推动渠道转化。",
+    "summary_en": "Led campus KOL outreach and user acquisition channel execution for student growth campaigns.",
+    "highlights_zh": [
+      "校园 KOL 拓展与拉新增长：负责校园推广 KOL 寻找与筛选，为拉新活动储备合作人选；任期内相关推广渠道累计带来 1,233 名首登用户（4 月结算）。"
+    ],
+    "highlights_en": [
+      "Campus KOL Outreach & Growth: Sourced and screened campus KOLs for user acquisition campaigns; associated promotion channels generated 1,233 first-login users during the term (settled in April)."
+    ],
+    "tags": [
+      "Campus KOL",
+      "User Growth",
+      "Acquisition"
+    ],
+    "sort_order": 20
+  },
+  {
+    "id": "qiyue-optoelectronics",
+    "category": "work",
+    "org_zh": "深圳市启悦光电有限公司",
+    "org_en": "Shenzhen Qiyue Optoelectronics Co., Ltd.",
+    "role_zh": "战略管理部门 · 市场研究实习生",
+    "role_en": "Strategy Dept. · Market Research Intern",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.5431,
+    "lng": 114.0579,
+    "start_date": "2024-01",
+    "end_date": "2024-06",
+    "summary_zh": "运用 LSTM 量化预测与 RFM 订单建模优化出海库存与周转，并支持海外本地化素材迭代与新市场拓展。",
+    "summary_en": "Applied LSTM forecasting and RFM analytics to optimize maritime inventory and turnover while supporting overseas localization and market expansion.",
+    "highlights_zh": [
+      "量化预测与库存优化：Python 搭建 LSTM 预测模型（MAPE < 12%），降低海运冗余库存及仓储成本 8.5%；Power BI + Python 清洗 10,000+ 订单构建 RFM 模型与滞销预警，推动库存周转率提升 6.3%。",
+      "出海渠道决策支持：主导海外本地化素材迭代带动销量增长 10%+；识别 3 个高潜力海外市场并协调供应商统一合同与执行规范。"
+    ],
+    "highlights_en": [
+      "Quant Forecasting & Inventory Optimization: Built Python LSTM forecasting models (MAPE < 12%), reducing maritime excess inventory and warehousing costs by 8.5%; cleaned 10,000+ orders with Power BI + Python for RFM segmentation and slow-moving alerts, lifting inventory turnover by 6.3%.",
+      "Overseas Channel Decision Support: Led localized creative iterations driving 10%+ sales growth; identified 3 high-potential overseas markets and aligned supplier contracts and execution standards."
+    ],
+    "tags": [
+      "Python",
+      "LSTM",
+      "RFM",
+      "Power BI",
+      "Overseas Growth"
+    ],
+    "sort_order": 30
+  },
+  {
+    "id": "bank-of-china",
+    "category": "work",
+    "org_zh": "中国银行股份有限公司",
+    "org_en": "Bank of China",
+    "role_zh": "综合营业部 · 综合实习生",
+    "role_en": "General Business Dept. · Intern",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.5431,
+    "lng": 114.0579,
+    "start_date": "2022-07",
+    "end_date": "2022-09",
+    "summary_zh": "优化信贷文件初审路径，运用征信评分模型支持客户分层触达与信贷档案清洗。",
+    "summary_en": "Streamlined loan document review workflows and supported credit-score customer segmentation and archival data QA.",
+    "highlights_zh": [
+      "流程优化与数据质控：访谈贷款客群并优化文件初审路径提升转化效率；运用征信评分模型完成客户分层支持差异化触达，复核清洗 5,000+ 份信贷档案。"
+    ],
+    "highlights_en": [
+      "Process Optimization & Data QA: Interviewed loan clients and streamlined initial document review paths to improve conversion; applied credit-scoring segmentation for differentiated outreach and audited/cleaned 5,000+ credit files."
+    ],
+    "tags": [
+      "Credit Scoring",
+      "Data QA",
+      "Process Optimization"
+    ],
+    "sort_order": 40
+  },
+  {
+    "id": "cityu-msc-venture-creation",
+    "category": "education",
+    "org_zh": "香港城市大学（QS 前 100）",
+    "org_en": "City University of Hong Kong (QS Top 100)",
+    "role_zh": "理学硕士 · 创新创业-风险投资（Venture Creation）",
+    "role_en": "MSc in Venture Creation (Tech VC)",
+    "location_zh": "香港",
+    "location_en": "Hong Kong, HK",
+    "lat": 22.3193,
+    "lng": 114.1694,
+    "start_date": "2026-01",
+    "end_date": "2028-06",
+    "summary_zh": "专注于技术风险投资（Tech VC），研习人工智能、机器学习、区块链及社交网络分析。",
+    "summary_en": "Focused on Technology Venture Capital (Tech VC), studying AI, Machine Learning, Blockchain, and Social Network Analysis.",
+    "highlights_zh": [
+      "专注于技术风险投资（Tech VC），研习人工智能、机器学习、区块链及社交网络分析。",
+      "多模型协作与全栈实践：Claude & Codex 检索研究 → Gemini 设计排版 → Codex 独立审查工作流，熟练使用 React、Vue 3、TypeScript、Go、SQLite WAL。"
+    ],
+    "highlights_en": [
+      "Focused on Tech VC, studying AI, Machine Learning, Blockchain, and Social Network Analysis.",
+      "Multi-model workflow & full-stack practice: Claude & Codex research → Gemini design → Codex independent review; hands-on with React, Vue 3, TypeScript, Go, and SQLite WAL."
+    ],
+    "tags": [
+      "Tech VC",
+      "AI / ML",
+      "Blockchain",
+      "Multi-Agent Workflow"
+    ],
+    "sort_order": 50
+  },
+  {
+    "id": "sztu-bba",
+    "category": "education",
+    "org_zh": "深圳技术大学（一本）",
+    "org_en": "Shenzhen Technology University",
+    "role_zh": "管理学学士（全英教学）· 国际商务-金融方向",
+    "role_en": "Bachelor of Management (English-Taught) · International Business & Finance",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.6976,
+    "lng": 114.3987,
+    "start_date": "2021-09",
+    "end_date": "2025-06",
+    "summary_zh": "GPA 3.6/4.5；全英毕业论文《Assessment of LSTM AI forecasting methods on stock portfolio management》。",
+    "summary_en": "GPA 3.6/4.5; English undergraduate thesis: Assessment of LSTM AI forecasting methods on stock portfolio management.",
+    "highlights_zh": [
+      "GPA 3.6/4.5；全英毕业论文《Assessment of LSTM AI forecasting methods on stock portfolio management》。"
+    ],
+    "highlights_en": [
+      "GPA 3.6/4.5; English thesis: Assessment of LSTM AI forecasting methods on stock portfolio management."
+    ],
+    "tags": [
+      "GPA 3.6/4.5",
+      "Quantitative Finance",
+      "LSTM"
+    ],
+    "sort_order": 60
+  },
+  {
+    "id": "sztu-icmc-research",
+    "category": "research",
+    "org_zh": "深圳技术大学商学院研究项目",
+    "org_en": "SZTU Business School Research Project",
+    "role_zh": "共同第一作者（导师：WOO KOK LIAN）",
+    "role_en": "Co-First Author (Advisor: WOO KOK LIAN)",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.6976,
+    "lng": 114.3987,
+    "start_date": "2023-09",
+    "end_date": "2024-06",
+    "summary_zh": "撰写“商业银行管理控制实践”论文并发表于第 12 届国际管理控制大会（ICMC）（全英汇报）。",
+    "summary_en": "Co-first authored a paper on commercial bank management control practices published and presented in English at the 12th International Conference on Management Control (ICMC).",
+    "highlights_zh": [
+      "撰写“商业银行管理控制实践”论文并发表于第 12 届国际管理控制大会（ICMC）（全英汇报）；提取招行（CMB）、中行（BOC）、法巴（BNP）Wind / Bloomberg 五年财报分析 RWA 配置与资本充足率。"
+    ],
+    "highlights_en": [
+      "Authored and presented in English at the 12th ICMC; extracted 5-year Wind / Bloomberg financials for CMB, BOC, and BNP Paribas to analyze RWA allocation and capital adequacy ratios."
+    ],
+    "tags": [
+      "ICMC",
+      "Co-First Author",
+      "Wind / Bloomberg",
+      "RWA"
+    ],
+    "sort_order": 70
+  },
+  {
+    "id": "sztu-acg-club",
+    "category": "research",
+    "org_zh": "深圳技术大学 ACG 动漫社",
+    "org_en": "SZTU ACG Club",
+    "role_zh": "社长",
+    "role_en": "President",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.6976,
+    "lng": 114.3987,
+    "start_date": "2021-09",
+    "end_date": "2025-06",
+    "summary_zh": "运维 500+ 核心社群并主导「Fate Only」大型 IP 企划，结合 Cursor AI Agent 与 SO-PMI 挖掘百万条语料。",
+    "summary_en": "Managed a 500+ core community, delivered the flagship Fate Only IP event with zero errors, and ran sentiment mining across millions of corpus entries.",
+    "highlights_zh": [
+      "运维 500+ 核心社群并主导「Fate Only」大型 IP 企划（0 失误交付，互动破校级纪录）；结合 Cursor AI Agent 工作流与 SO-PMI 算法对百万条语料进行情感挖掘反哺内容选题。"
+    ],
+    "highlights_en": [
+      "Managed a 500+ core community and led the flagship 'Fate Only' IP event (0-error delivery, school-record engagement); combined Cursor AI Agent workflows with SO-PMI sentiment mining across millions of corpus entries to guide content selection."
+    ],
+    "tags": [
+      "500+ Community",
+      "IP Event",
+      "Cursor AI Agent",
+      "SO-PMI NLP"
+    ],
+    "sort_order": 80
+  },
+  {
+    "id": "oxford-ai-ml",
+    "category": "award",
+    "org_zh": "牛津大学工程科学系",
+    "org_en": "University of Oxford · Dept. of Engineering Science",
+    "role_zh": "人工智能与机器学习专项研习",
+    "role_en": "AI & Machine Learning Program",
+    "location_zh": "牛津",
+    "location_en": "Oxford, UK",
+    "lat": 51.752,
+    "lng": -1.2577,
+    "start_date": "2023-08",
+    "end_date": "2023-09",
+    "summary_zh": "GPA 3.7/4.0（6 学分），系统研习人工智能与机器学习核心方法。",
+    "summary_en": "GPA 3.7/4.0 (6 credits), intensive program in Artificial Intelligence and Machine Learning.",
+    "highlights_zh": [
+      "牛津大学工程科学系人工智能与机器学习专项研习（GPA 3.7/4.0，6 学分）。"
+    ],
+    "highlights_en": [
+      "Completed Artificial Intelligence & Machine Learning program at University of Oxford (GPA 3.7/4.0, 6 credits)."
+    ],
+    "tags": [
+      "Oxford",
+      "AI / ML",
+      "GPA 3.7/4.0"
+    ],
+    "sort_order": 90
+  },
+  {
+    "id": "dku-optimization",
+    "category": "award",
+    "org_zh": "昆山杜克大学工程学院",
+    "org_en": "Duke Kunshan University · School of Engineering",
+    "role_zh": "最优化学习证书",
+    "role_en": "Optimization Learning Certificate",
+    "location_zh": "昆山",
+    "location_en": "Kunshan, CN",
+    "lat": 31.3856,
+    "lng": 120.9807,
+    "start_date": "2023-07",
+    "end_date": "2023-08",
+    "summary_zh": "GPA 4.0/4.0，获昆山杜克大学工程学院最优化学习证书。",
+    "summary_en": "GPA 4.0/4.0, awarded Optimization Learning Certificate by Duke Kunshan University.",
+    "highlights_zh": [
+      "昆山杜克大学工程学院最优化学习证书（GPA 4.0/4.0）。"
+    ],
+    "highlights_en": [
+      "Awarded Optimization Learning Certificate with GPA 4.0/4.0."
+    ],
+    "tags": [
+      "Optimization",
+      "GPA 4.0/4.0"
+    ],
+    "sort_order": 100
+  },
+  {
+    "id": "zhengda-cup-and-certs",
+    "category": "award",
+    "org_zh": "“正大杯”全国市调大赛 & 专业认证",
+    "org_en": "\"Zhengda Cup\" National Market Research Competition & Certifications",
+    "role_zh": "核心成员（专业技能证书）· Google Advanced Data Analytics 等 24 项证书",
+    "role_en": "Core Member (Professional Skills Certificate) · 24 Certificates incl. Google Advanced Data Analytics",
+    "location_zh": "深圳",
+    "location_en": "Shenzhen, CN",
+    "lat": 22.5431,
+    "lng": 114.0579,
+    "start_date": "2023-05",
+    "end_date": "2023-06",
+    "summary_zh": "“正大杯”全国大学生市场调查与分析大赛核心成员（获专业技能证书），累计获 Google Advanced Data Analytics 等 24 项证书。",
+    "summary_en": "Core member of the China National Market Research Competition (Professional Skills Certificate), alongside 24 certificates including Google Advanced Data Analytics.",
+    "highlights_zh": [
+      "“正大杯”全国市调大赛核心成员（获专业技能证书）。",
+      "累计获得 Google Advanced Data Analytics 等 24 项数据与 AI 领域专业证书。"
+    ],
+    "highlights_en": [
+      "Core member in the 'Zhengda Cup' National Market Research Competition (Professional Skills Certificate).",
+      "Earned 24 professional certificates including Google Advanced Data Analytics."
+    ],
+    "tags": [
+      "Zhengda Cup",
+      "Google Advanced Data Analytics",
+      "24 Certificates"
+    ],
+    "sort_order": 110
+  }
+]
