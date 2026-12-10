@@ -108,3 +108,67 @@ func TestSQLiteStore_SeedIfEmptyIsIdempotent(t *testing.T) {
 		t.Fatalf("expected 1 gaming profile after idempotent seed, got %d", gameCount)
 	}
 }
+
+func TestSQLiteStore_ExperiencesSeedIdempotent(t *testing.T) {
+	s, err := OpenSQLite(":memory:")
+	if err != nil {
+		t.Fatalf("OpenSQLite(:memory:) failed: %v", err)
+	}
+	defer s.Close()
+
+	ctx := context.Background()
+
+	data, err := seed.LoadDefault()
+	if err != nil {
+		t.Fatalf("seed.LoadDefault: %v", err)
+	}
+	if len(data.Experiences) == 0 {
+		t.Fatalf("expected non-empty default experiences seed")
+	}
+
+	// Run SeedIfEmpty twice to verify idempotency.
+	if err := s.SeedIfEmpty(ctx, data); err != nil {
+		t.Fatalf("first SeedIfEmpty failed: %v", err)
+	}
+	if err := s.SeedIfEmpty(ctx, data); err != nil {
+		t.Fatalf("second SeedIfEmpty failed: %v", err)
+	}
+
+	all, err := s.ListExperiences(ctx, "")
+	if err != nil {
+		t.Fatalf("ListExperiences: %v", err)
+	}
+	if len(all) != len(data.Experiences) {
+		t.Fatalf("expected %d seeded experiences after idempotent re-seed, got %d", len(data.Experiences), len(all))
+	}
+
+	// Work items must be reverse-chronological: PikPak (2026-04) -> Tencent Bodian (2026-01) -> Engineering Physics RA (2025-06) -> Qiyue -> Bank of China.
+	works, err := s.ListExperiences(ctx, "work")
+	if err != nil {
+		t.Fatalf("ListExperiences(work): %v", err)
+	}
+	expectedWorkIDs := []string{
+		"xunlei-pikpak",
+		"tencent-bodian",
+		"sztu-engineering-physics-ra",
+		"qiyue-optoelectronics",
+		"bank-of-china",
+	}
+	if len(works) != len(expectedWorkIDs) {
+		t.Fatalf("expected %d work experiences, got %d", len(expectedWorkIDs), len(works))
+	}
+	for i, wantID := range expectedWorkIDs {
+		if works[i].ID != wantID {
+			t.Fatalf("work[%d]: expected %s, got %s", i, wantID, works[i].ID)
+		}
+	}
+
+	// Preserved research (ICMC + ACG Club) must still exist.
+	research, err := s.ListExperiences(ctx, "research")
+	if err != nil {
+		t.Fatalf("ListExperiences(research): %v", err)
+	}
+	if len(research) != 2 || research[0].ID != "sztu-icmc-research" {
+		t.Fatalf("expected 2 research entries starting with sztu-icmc-research, got %+v", research)
+	}
+}

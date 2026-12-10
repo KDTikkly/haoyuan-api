@@ -234,6 +234,49 @@ func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, data seed.InitialData) er
 		}
 	}
 
+	if len(data.Experiences) > 0 {
+		stmt, err := tx.PrepareContext(ctx, `
+			INSERT OR IGNORE INTO experiences (
+				id, category, org_zh, org_en, role_zh, role_en,
+				location_zh, location_en, lat, lng, start_date, end_date,
+				summary_zh, summary_en, highlights_zh, highlights_en,
+				tags, sort_order
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		`)
+		if err != nil {
+			return fmt.Errorf("prepare experiences seed: %w", err)
+		}
+		for _, e := range data.Experiences {
+			hlZh := defaultJSON(e.HighlightsZhJSON, "[]")
+			hlEn := defaultJSON(e.HighlightsEnJSON, "[]")
+			tagsJSON := defaultJSON(e.TagsJSON, "[]")
+			endDate := strings.TrimSpace(e.EndDate)
+			if endDate == "" {
+				endDate = "present"
+			}
+			var latVal, lngVal any
+			if e.Lat != nil {
+				latVal = *e.Lat
+			}
+			if e.Lng != nil {
+				lngVal = *e.Lng
+			}
+			if _, err := stmt.ExecContext(
+				ctx,
+				e.ID, e.Category, e.OrgZh, e.OrgEn, e.RoleZh, e.RoleEn,
+				e.LocationZh, e.LocationEn, latVal, lngVal, e.StartDate, endDate,
+				e.SummaryZh, e.SummaryEn, hlZh, hlEn,
+				tagsJSON, e.SortOrder,
+			); err != nil {
+				_ = stmt.Close()
+				return fmt.Errorf("insert seed experience %q: %w", e.ID, err)
+			}
+		}
+		if err := stmt.Close(); err != nil {
+			return fmt.Errorf("close experiences seed stmt: %w", err)
+		}
+	}
+
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit seed tx: %w", err)
 	}
