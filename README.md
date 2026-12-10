@@ -61,10 +61,13 @@ haoyuan-web (Vercel SPA) ──HTTPS/SSE──▶ haoyuan-api (Fly.io · Go 1.26
 
 ## 3. Release Highlights
 
-### v1.1 (2026-12-08)
+### v1.1.1 (2026-12-10)
+- **2026 Experiences Seed**: Embedded `internal/seed/data/experiences.json` with 12 bilingual records (`xunlei-pikpak`, `tencent-bodian`, `sztu-engineering-physics-ra`, `qiyue-optoelectronics`, `bank-of-china`, CityU MSc, SZTU BBA, ICMC paper, ACG Club, Oxford AI/ML, DKU Optimization, Zhengda Cup) and idempotent `INSERT OR IGNORE` seeding in `SeedIfEmpty` with unit test coverage (`TestSQLiteStore_ExperiencesSeedIdempotent`).
+
+### v1.1.0 (2026-12-08)
 - **Google ID Token Admin Login**: Added `POST /api/v1/admin/google-login` powered by `google.golang.org/api/idtoken` with strict signature/audience verification, `email_verified == true` enforcement, exact-match `ADMIN_GOOGLE_EMAILS` whitelist (`403` on non-whitelisted accounts), dedicated 10 req/15m IP rate limit, and full JWT compatibility with `GET /api/v1/admin/me` and all CRUD endpoints.
 
-### v1.0 (2026-12-07)
+### v1.0.0 (2026-12-07)
 - **Decoupled Go + SQLite Backend**: Built layered `cmd/server` + `internal/{config,middleware,cache,seed,store,service,handler}` architecture using pure-Go `modernc.org/sqlite` with `//go:embed` seed data and real project coordinates.
 - **Developer CMS & Auth**: Added `experiences` table and full Admin CRUD for Projects & Experiences, bcrypt + HS256 JWT authentication, `GET /api/v1/admin/me`, Steam TTL cache + `singleflight`, AI SSE streaming, and Fly.io 1GB Volume deployment (`--ha=false`).
 
