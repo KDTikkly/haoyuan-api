@@ -72,6 +72,31 @@ CREATE TABLE IF NOT EXISTS experiences (
 	sort_order    INTEGER NOT NULL DEFAULT 0,
 	updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS payment_orders (
+	id                TEXT PRIMARY KEY,
+	product_id        TEXT NOT NULL,
+	product_name      TEXT NOT NULL,
+	provider          TEXT NOT NULL,
+	chain             TEXT NOT NULL DEFAULT '',
+	asset             TEXT NOT NULL DEFAULT 'USDT',
+	amount_usd        REAL NOT NULL,
+	recipient_address TEXT NOT NULL DEFAULT '',
+	status            TEXT NOT NULL DEFAULT 'pending',
+	tx_hash           TEXT,
+	stripe_session_id TEXT,
+	payer_address     TEXT NOT NULL DEFAULT '',
+	unlock_token      TEXT NOT NULL DEFAULT '',
+	created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	paid_at           DATETIME,
+	expires_at        DATETIME NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_orders_tx_hash
+	ON payment_orders(tx_hash) WHERE tx_hash IS NOT NULL AND tx_hash != '';
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_orders_stripe_session
+	ON payment_orders(stripe_session_id) WHERE stripe_session_id IS NOT NULL AND stripe_session_id != '';
 `
 
 // OpenSQLite opens (or creates) a SQLite database at dbPath, configures WAL + busy_timeout

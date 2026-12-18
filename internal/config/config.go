@@ -32,8 +32,14 @@ type Config struct {
 	AdminUsername      string
 	AdminPasswordHash  string
 	JWTSecret          string
-	GoogleClientID     string
-	AdminGoogleEmails  []string
+	GoogleClientID      string
+	AdminGoogleEmails   []string
+	Web3EVMAddress      string
+	Web3SOLAddress      string
+	Web3BTCAddress      string
+	StripeSecretKey     string
+	StripeWebhookSecret string
+	SiteBaseURL         string
 }
 
 // DefaultAllowedOrigins is used when ALLOWED_ORIGINS is not configured.
@@ -122,23 +128,46 @@ func Load() (*Config, error) {
 		}
 	}
 
+	web3EVM := strings.TrimSpace(os.Getenv("WEB3_EVM_ADDRESS"))
+	if web3EVM == "" {
+		web3EVM = "0x07aff12e5fe7717e0ce7a9e54fd175726c00c83f"
+	}
+	web3SOL := strings.TrimSpace(os.Getenv("WEB3_SOL_ADDRESS"))
+	if web3SOL == "" {
+		web3SOL = "2UzTDHdABXTUgbcgbMrMq5N6Ce1CDVBh7ELgVu3Q18jf"
+	}
+	web3BTC := strings.TrimSpace(os.Getenv("WEB3_BTC_ADDRESS"))
+	if web3BTC == "" {
+		web3BTC = "bc1qh4xv00rgkyr73mgeqfrhv2d2wkwtvdulg9macp"
+	}
+	siteBaseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("SITE_BASE_URL")), "/")
+	if siteBaseURL == "" {
+		siteBaseURL = "https://www.haoyuanlin.uk"
+	}
+
 	return &Config{
-		Port:               port,
-		Version:            version,
-		DBPath:             dbPath,
-		AllowedOrigins:     origins,
-		AllowedOriginRegex: originRegex,
-		SteamAPIKey:        strings.TrimSpace(os.Getenv("STEAM_API_KEY")),
-		SteamID:            strings.TrimSpace(os.Getenv("STEAM_ID")),
-		GeminiAPIKey:       strings.TrimSpace(os.Getenv("GEMINI_API_KEY")),
-		DeepSeekAPIKey:     strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY")),
-		GeminiBaseURL:      strings.TrimRight(geminiBaseURL, "/"),
-		DeepSeekBaseURL:    strings.TrimRight(deepseekBaseURL, "/"),
-		AIChatTimeout:      chatTimeout,
-		AdminUsername:      adminUsername,
-		AdminPasswordHash:  strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
-		JWTSecret:          strings.TrimSpace(os.Getenv("JWT_SECRET")),
-		GoogleClientID:     strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
-		AdminGoogleEmails:  adminGoogleEmails,
+		Port:                port,
+		Version:             version,
+		DBPath:              dbPath,
+		AllowedOrigins:      origins,
+		AllowedOriginRegex:  originRegex,
+		SteamAPIKey:         strings.TrimSpace(os.Getenv("STEAM_API_KEY")),
+		SteamID:             strings.TrimSpace(os.Getenv("STEAM_ID")),
+		GeminiAPIKey:        strings.TrimSpace(os.Getenv("GEMINI_API_KEY")),
+		DeepSeekAPIKey:      strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY")),
+		GeminiBaseURL:       strings.TrimRight(geminiBaseURL, "/"),
+		DeepSeekBaseURL:     strings.TrimRight(deepseekBaseURL, "/"),
+		AIChatTimeout:       chatTimeout,
+		AdminUsername:       adminUsername,
+		AdminPasswordHash:   strings.TrimSpace(os.Getenv("ADMIN_PASSWORD_HASH")),
+		JWTSecret:           strings.TrimSpace(os.Getenv("JWT_SECRET")),
+		GoogleClientID:      strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
+		AdminGoogleEmails:   adminGoogleEmails,
+		Web3EVMAddress:      web3EVM,
+		Web3SOLAddress:      web3SOL,
+		Web3BTCAddress:      web3BTC,
+		StripeSecretKey:     strings.TrimSpace(os.Getenv("STRIPE_SECRET_KEY")),
+		StripeWebhookSecret: strings.TrimSpace(os.Getenv("STRIPE_WEBHOOK_SECRET")),
+		SiteBaseURL:         siteBaseURL,
 	}, nil
 }

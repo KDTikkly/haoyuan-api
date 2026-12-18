@@ -94,6 +94,15 @@ func main() {
 		ChatTimeout:     cfg.AIChatTimeout,
 	})
 	googleVerifier := service.NewGoogleIDTokenVerifier(cfg.GoogleClientID)
+	paymentSvc := service.NewPaymentService(service.PaymentServiceConfig{
+		EVMAddress:          cfg.Web3EVMAddress,
+		SOLAddress:          cfg.Web3SOLAddress,
+		BTCAddress:          cfg.Web3BTCAddress,
+		StripeSecretKey:     cfg.StripeSecretKey,
+		StripeWebhookSecret: cfg.StripeWebhookSecret,
+		SiteBaseURL:         cfg.SiteBaseURL,
+		SigningSecret:       cfg.JWTSecret,
+	})
 
 	v1 := r.Group("/api/v1")
 	{
@@ -106,6 +115,7 @@ func main() {
 			WithGoogleAuth(cfg.GoogleClientID, cfg.AdminGoogleEmails, googleVerifier, googleLoginLimiter).
 			RegisterRoutes(v1)
 		handler.NewExperienceHandler(sqliteStore, cfg.JWTSecret).RegisterRoutes(v1)
+		handler.NewPaymentHandler(sqliteStore, paymentSvc, cfg.JWTSecret).RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{
