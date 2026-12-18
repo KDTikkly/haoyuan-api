@@ -135,21 +135,21 @@ func NewPaymentService(cfg PaymentServiceConfig) *PaymentService {
 			Name:        "Lyria AI Pro Access",
 			NameZh:      "Lyria AI Pro 满血模型解锁",
 			Description: "Unlock full Pro AI model access & priority responses",
-			AmountUSD:   40,
+			AmountUSD:   2.99,
 		},
 		"ai_canvas": {
 			ID:          "ai_canvas",
 			Name:        "AI Canvas Unlimited Pass",
 			NameZh:      "AI 涂鸦画板无限次识别",
 			Description: "Unlock unlimited AI Vision drawing recognition",
-			AmountUSD:   10,
+			AmountUSD:   1.99,
 		},
 		"sponsor_coffee": {
 			ID:          "sponsor_coffee",
 			Name:        "Support Corealis Lab",
 			NameZh:      "赞助 Corealis 独立开发",
 			Description: "Support ongoing open-source & Web3 experiments",
-			AmountUSD:   5,
+			AmountUSD:   0.99,
 		},
 	}
 
