@@ -97,6 +97,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_orders_tx_hash
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_orders_stripe_session
 	ON payment_orders(stripe_session_id) WHERE stripe_session_id IS NOT NULL AND stripe_session_id != '';
+
+CREATE TABLE IF NOT EXISTS site_settings (
+	key        TEXT PRIMARY KEY,
+	value      TEXT NOT NULL DEFAULT '',
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `
 
 // OpenSQLite opens (or creates) a SQLite database at dbPath, configures WAL + busy_timeout

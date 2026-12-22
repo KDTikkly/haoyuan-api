@@ -29,11 +29,13 @@ haoyuan-web (Vercel SPA) ──HTTPS/SSE──▶ haoyuan-api (Fly.io · Go 1.26
   - `GET /api/v1/steam/summary`, `GET /api/v1/steam/owned`, `GET /api/v1/steam/achievements/:appid`
   - `POST /api/v1/ai/chat` (SSE), `POST /api/v1/ai/vision` (4MB cap)
   - `GET /api/v1/geo`
+  - `GET /api/v1/settings/theme` (`Cache-Control: no-store`)
 - **Admin Auth & Protected CMS (`Authorization: Bearer <jwt>`)**:
   - `POST /api/v1/admin/google-login` (Google ID Token + exact email whitelist, 10 req / 15 min)
   - `POST /api/v1/admin/login` (bcrypt fallback, 5 req / 15 min)
   - `GET /api/v1/admin/me`
   - `POST / PUT / DELETE /api/v1/admin/projects` & `/api/v1/admin/experiences`
+  - `PUT /api/v1/admin/settings/theme` (`default` | `christmas`)
 
 ---
 
@@ -60,6 +62,9 @@ haoyuan-web (Vercel SPA) ──HTTPS/SSE──▶ haoyuan-api (Fly.io · Go 1.26
 ---
 
 ## 3. Release Highlights
+
+### v1.3.0 (2026-12-22)
+- **Global Site Theme Persistence**: Added `site_settings` SQLite table, `internal/store/settings.go` (`default` / `christmas` whitelist validation), `GET /api/v1/settings/theme` (`Cache-Control: no-store`), JWT-protected `PUT /api/v1/admin/settings/theme`, and unit test coverage (`TestSettingsTheme_*`).
 
 ### v1.1.1 (2026-12-10)
 - **2026 Experiences Seed**: Embedded `internal/seed/data/experiences.json` with 12 bilingual records (`xunlei-pikpak`, `tencent-bodian`, `sztu-engineering-physics-ra`, `qiyue-optoelectronics`, `bank-of-china`, CityU MSc, SZTU BBA, ICMC paper, ACG Club, Oxford AI/ML, DKU Optimization, Zhengda Cup) and idempotent `INSERT OR IGNORE` seeding in `SeedIfEmpty` with unit test coverage (`TestSQLiteStore_ExperiencesSeedIdempotent`).

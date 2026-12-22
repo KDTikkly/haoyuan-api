@@ -116,6 +116,7 @@ func main() {
 			RegisterRoutes(v1)
 		handler.NewExperienceHandler(sqliteStore, cfg.JWTSecret).RegisterRoutes(v1)
 		handler.NewPaymentHandler(sqliteStore, paymentSvc, cfg.JWTSecret).RegisterRoutes(v1)
+		handler.NewSettingsHandler(sqliteStore, cfg.JWTSecret).RegisterRoutes(v1)
 	}
 
 	srv := &http.Server{
