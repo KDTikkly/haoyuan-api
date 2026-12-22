@@ -1,0 +1,62 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-fly-haoyuan-api
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet & Race Tests
+        run: |
+          go vet ./...
+          go test -race ./...
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy haoyuan-api to Fly.io (single instance for SQLite volume)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "FLY_API_TOKEN secret is not configured; skipping Fly.io deploy."
+            exit 0
+          fi
+          flyctl deploy --remote-only --app haoyuan-api --ha=false
+
+      - name: Verify live production endpoints
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            exit 0
+          fi
+          echo "=== /healthz ==="
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://api.haoyuanlin.uk/healthz
+          echo ""
+          echo "=== /api/v1/settings/theme ==="
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://api.haoyuanlin.uk/api/v1/settings/theme
+          echo ""
