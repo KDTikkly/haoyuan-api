@@ -55,8 +55,8 @@ jobs:
             exit 0
           fi
           echo "=== /healthz ==="
-          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://api.haoyuanlin.uk/healthz
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://haoyuan-api.fly.dev/healthz
           echo ""
           echo "=== /api/v1/settings/theme ==="
-          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://api.haoyuanlin.uk/api/v1/settings/theme
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://haoyuan-api.fly.dev/api/v1/settings/theme
           echo ""
